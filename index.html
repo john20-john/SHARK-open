@@ -112,8 +112,92 @@
             box-shadow: 0 0 10px #f1c40f;
             width: 250px;
         }
+
+        #toast-notice {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a1a;
+            border: 2px solid #f1c40f;
+            border-radius: 10px;
+            color: #f1c40f;
+            font-size: 1.1rem;
+            padding: 12px 24px;
+            box-shadow: 0 0 15px #f39c12, 0 0 30px #3498db;
+            text-shadow: 0 0 10px #f39c12;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease-in-out;
+            z-index: 9999;
+        }
+
+        #shark-gate-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle, #000000, #1a1a1a, #333333);
+            z-index: 10000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        #shark-gate-overlay .gate-box {
+            margin: 30px auto;
+            padding: 25px;
+            background: #1a1a1a;
+            border: 2px solid #f1c40f;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #f1c40f;
+            width: 340px;
+            max-width: 90vw;
+        }
+        #shark-gate-overlay .gate-box input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            text-align: center;
+            color: #f1c40f;
+            background: #000000;
+            border: 2px solid #f1c40f;
+            border-radius: 10px;
+            outline: none;
+        }
+        #shark-gate-overlay .gate-box input:focus { box-shadow: 0 0 15px #f1c40f; }
+        #shark-gate-overlay .error {
+            color: #e74c3c;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            min-height: 1.2em;
+        }
+        #shark-gate-overlay .notice {
+            font-size: 0.95rem;
+            color: #95a5a6;
+            margin-top: 25px;
+        }
+        #shark-gate-overlay .support {
+            font-size: 1rem;
+            color: #bdc3c7;
+            margin-top: 10px;
+        }
+        #shark-gate-overlay .support a { color: #3498db; }
     </style>
 <script<body>
+    <div id="shark-gate-overlay" dir="rtl">
+        <h1>
+            <span class="gold">SHARK•TRADER</span>
+            <span class="blue">FUTURE SIGNAL GENERATOR</span>
+        </h1>
+        <p>أدخل كود التفعيل للدخول</p>
+        <div class="gate-box">
+            <div class="error" id="sg-error"></div>
+            <input type="text" id="sg-key" placeholder="الكود" autocomplete="off">
+            <button type="button" id="sg-btn">دخول</button>
+        </div>
+        <p class="notice">لأغراض تعليمية فقط — الإشارات عشوائية.</p>
+        <p class="support">للتواصل والدعم: <a href="https://t.me/shark_support0" target="_blank" rel="noopener">@shark_support0</a></p>
+    </div>
+
     <h1>
         <span class="gold">SHARK•TRADER</span> 
         <span class="blue">FUTURE SIGNAL GENERATOR</span>
@@ -146,7 +230,7 @@
                         selectedPairs.add(pair);
                         item.classList.add('selected');
                     } else {
-                        alert("You can select only 4 pairs.");
+                        showNotice("You can select only 4 pairs.");
                     }
                 };
                 currencyList.appendChild(item);
@@ -155,7 +239,7 @@
 
         function generateTrades() {
             if (selectedPairs.size !== 4) {
-                alert("You must select exactly 4 pairs.");
+                showNotice("You must select exactly 4 pairs.");
                 return;
             }
 
@@ -197,11 +281,100 @@
                 .join('\n');
 
             navigator.clipboard.writeText(trades).then(() => {
-                alert("Signals copied successfully!");
+                showNotice("Signals copied successfully!");
             }).catch(() => {
-                alert("Error copying signals.");
+                showNotice("Error copying signals.");
             });
         }
+
+        function showNotice(message) {
+            let toast = document.getElementById('toast-notice');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast-notice';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = message;
+            toast.style.opacity = '1';
+            clearTimeout(toast._hideTimer);
+            toast._hideTimer = setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 2500);
+        }
+
+
+        // ===== SHARK key gate (client-side) =====
+        (function(){
+            const KEY_SECRET_B64 = "TXlLaW5nU2lnbmFsc1NlY3JldDEyMw==";
+            const SECRET = atob(KEY_SECRET_B64);
+            function sha256(msg){
+              const b = new TextEncoder().encode(msg), l = b.length;
+              const primes = [];
+              for (let n = 2; primes.length < 64; n++) if (primes.every(p => n % p)) primes.push(n);
+              const frac = x => Math.floor((x - Math.floor(x)) * 4294967296);
+              const K = primes.map(p => frac(Math.cbrt(p)));
+              let H = primes.slice(0, 8).map(p => frac(Math.sqrt(p)));
+              const padLen = ((l + 9 + 63) >> 6) << 6;
+              const m = new Uint8Array(padLen); m.set(b); m[l] = 0x80;
+              const dv = new DataView(m.buffer);
+              dv.setUint32(padLen - 8, Math.floor(l * 8 / 4294967296));
+              dv.setUint32(padLen - 4, (l * 8) >>> 0);
+              const w = new Uint32Array(64);
+              const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+              for (let o = 0; o < padLen; o += 64) {
+                for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+                for (let i = 16; i < 64; i++) {
+                  const s0 = rotr(w[i-15], 7) ^ rotr(w[i-15], 18) ^ (w[i-15] >>> 3);
+                  const s1 = rotr(w[i-2], 17) ^ rotr(w[i-2], 19) ^ (w[i-2] >>> 10);
+                  w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+                }
+                let [a, bb, c, d, e, f, g, h] = H;
+                for (let i = 0; i < 64; i++) {
+                  const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+                  const ch = (e & f) ^ (~e & g);
+                  const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+                  const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+                  const mj = (a & bb) ^ (a & c) ^ (bb & c);
+                  const t2 = (S0 + mj) >>> 0;
+                  h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = bb; bb = a; a = (t1 + t2) >>> 0;
+                }
+                H = H.map((v, i) => (v + [a, bb, c, d, e, f, g, h][i]) >>> 0);
+              }
+              return H.map(v => v.toString(16).padStart(8, "0")).join("");
+            }
+            function checkKey(text){
+              const m = /^(.+)::(\d{10,16})::([0-9a-f]{64})$/i.exec(text.trim());
+              if (!m) return { state: "format" };
+              if (sha256(m[1] + "::" + m[2] + "::" + SECRET) !== m[3].toLowerCase()) return { state: "sig" };
+              const expMs = Number(m[2]);
+              return { state: Date.now() > expMs ? "expired" : "valid", expMs };
+            }
+            const overlay = document.getElementById('shark-gate-overlay');
+            const input = document.getElementById('sg-key');
+            const btn = document.getElementById('sg-btn');
+            const err = document.getElementById('sg-error');
+            const STORE = 'shark_gate_key';
+            const MSG_BAD = 'الكود غير صحيح';
+            const MSG_EXP = 'انتهت صلاحية الكود — تواصل مع الدعم للحصول على كود جديد';
+            function unlock(){ overlay.style.display = 'none'; }
+            function fail(msg){ err.textContent = msg; localStorage.removeItem(STORE); }
+            function tryKey(text){
+              const r = checkKey(text);
+              if (r.state === 'valid'){ localStorage.setItem(STORE, text.trim()); unlock(); }
+              else if (r.state === 'expired'){ fail(MSG_EXP); }
+              else { fail(MSG_BAD); }
+            }
+            btn.addEventListener('click', () => tryKey(input.value));
+            input.addEventListener('keydown', e => { if (e.key === 'Enter') tryKey(input.value); });
+            const saved = localStorage.getItem(STORE);
+            if (saved){
+              const r = checkKey(saved);
+              if (r.state === 'valid'){ unlock(); }
+              else if (r.state === 'expired'){ fail(MSG_EXP); }
+              else { localStorage.removeItem(STORE); }
+            }
+        })();
+        // ===== end gate =====
 
         renderCurrencyPairs();
     </script>
