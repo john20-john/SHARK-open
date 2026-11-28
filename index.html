@@ -14,7 +14,7 @@
         }
 
         h1 {
-            font-size: 2.5rem;
+            font-size: clamp(1.5rem, 7vw, 2.5rem);
             margin-bottom: 10px;
             text-shadow: 0 0 15px #f39c12, 0 0 30px #3498db;
         }
@@ -111,6 +111,8 @@
             text-align: center;
             box-shadow: 0 0 10px #f1c40f;
             width: 250px;
+            max-width: 90%;
+            box-sizing: border-box;
         }
 
         #toast-notice {
@@ -130,6 +132,9 @@
             pointer-events: none;
             transition: opacity 0.3s ease-in-out;
             z-index: 9999;
+            max-width: 90vw;
+            box-sizing: border-box;
+            text-align: center;
         }
 
         #shark-gate-overlay {
@@ -182,7 +187,8 @@
         }
         #shark-gate-overlay .support a { color: #3498db; }
     </style>
-<script<body>
+</head>
+<body>
     <div id="shark-gate-overlay" dir="rtl">
         <h1>
             <span class="gold">SHARK•TRADER</span>
