@@ -349,8 +349,9 @@
               }
               return H.map(v => v.toString(16).padStart(8, "0")).join("");
             }
+            function normKey(s){ return String(s).replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]+/g,'').trim().replace(/[\uFF1A\uFE55\u0589\u02D0]/g,':').replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660)}).replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x06F0)}); }
             function checkKey(text){
-              const m = /^(.+)::(\d{10,16})::([0-9a-f]{64})$/i.exec(text.trim());
+              const m = /^(.+)::(\d{10,16})::([0-9a-f]{64})$/i.exec(normKey(text));
               if (!m) return { state: "format" };
               if (sha256(m[1] + "::" + m[2] + "::" + SECRET) !== m[3].toLowerCase()) return { state: "sig" };
               const expMs = Number(m[2]);
