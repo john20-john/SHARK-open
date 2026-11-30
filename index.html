@@ -338,7 +338,23 @@
             });
         }
 
+        function sharkCountdown(until) {
+            clearInterval(window._rlTimer);
+            const tick = () => {
+                const left = Math.ceil((until - Date.now()) / 1000);
+                if (left <= 0) { clearInterval(window._rlTimer); return; }
+                showNotice('Try again after ' + left + ' seconds. The server is busy');
+            };
+            tick();
+            window._rlTimer = setInterval(tick, 1000);
+        }
+
         function generateTrades() {
+            if (window._sharkBusy) return;
+            if (window._sharkCool && Date.now() < window._sharkCool) {
+                sharkCountdown(window._sharkCool);
+                return;
+            }
             if (selectedPairs.size !== 4) {
                 showNotice("You must select exactly 4 pairs.");
                 return;
@@ -352,20 +368,13 @@
             try { rlList = JSON.parse(localStorage.getItem(rlKey) || '[]'); } catch (e) { rlList = window['_rl_' + rlMode] || []; }
             rlList = rlList.filter(t => typeof t === 'number' && rlNow - t < 60000);
             if (rlList.length >= 2) {
-                const oldest = Math.min.apply(null, rlList);
-                clearInterval(window._rlTimer);
-                const tick = () => {
-                    const left = Math.ceil((oldest + 60000 - Date.now()) / 1000);
-                    if (left <= 0) { clearInterval(window._rlTimer); return; }
-                    showNotice('Try again after ' + left + ' seconds. The server is busy');
-                };
-                tick();
-                window._rlTimer = setInterval(tick, 1000);
+                sharkCountdown(Math.min.apply(null, rlList) + 60000);
                 return;
             }
             rlList.push(rlNow);
             window['_rl_' + rlMode] = rlList;
             try { localStorage.setItem(rlKey, JSON.stringify(rlList)); } catch (e) {}
+            window._sharkBusy = true;
             const loadingSpinner = document.getElementById('loading-spinner');
             const tradesContainer = document.getElementById('trades');
             const mode = document.getElementById('mode-select').value;
@@ -413,6 +422,8 @@
                     div.textContent = signal;
                     tradesContainer.appendChild(div);
                 });
+                window._sharkBusy = false;
+                window._sharkCool = Date.now() + 60000;
             }, loadMs);
         }
 
