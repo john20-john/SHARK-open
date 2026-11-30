@@ -344,12 +344,34 @@
                 return;
             }
 
+            // per-mode rate check (client-side)
+            const rlMode = document.getElementById('mode-select').value;
+            const rlKey = 'shark_gen_' + rlMode;
+            const rlNow = Date.now();
+            let rlList = [];
+            try { rlList = JSON.parse(localStorage.getItem(rlKey) || '[]'); } catch (e) { rlList = window['_rl_' + rlMode] || []; }
+            rlList = rlList.filter(t => typeof t === 'number' && rlNow - t < 60000);
+            if (rlList.length >= 2) {
+                const oldest = Math.min.apply(null, rlList);
+                clearInterval(window._rlTimer);
+                const tick = () => {
+                    const left = Math.ceil((oldest + 60000 - Date.now()) / 1000);
+                    if (left <= 0) { clearInterval(window._rlTimer); return; }
+                    showNotice('Try again after ' + left + ' seconds. The server is busy');
+                };
+                tick();
+                window._rlTimer = setInterval(tick, 1000);
+                return;
+            }
+            rlList.push(rlNow);
+            window['_rl_' + rlMode] = rlList;
+            try { localStorage.setItem(rlKey, JSON.stringify(rlList)); } catch (e) {}
             const loadingSpinner = document.getElementById('loading-spinner');
             const tradesContainer = document.getElementById('trades');
             const mode = document.getElementById('mode-select').value;
             tradesContainer.innerHTML = '';
             loadingSpinner.style.display = 'block';
-            const loadMs = 4000 + Math.floor(Math.random() * 6001);
+            const loadMs = 4000 + Math.floor(Math.random() * 6001) + 10000 + Math.floor(Math.random() * 5001);
             const bar = document.getElementById('loading-bar');
             bar.style.transition = 'none';
             bar.style.width = '0';
