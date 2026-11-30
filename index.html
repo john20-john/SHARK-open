@@ -141,20 +141,42 @@
             50% { transform: scale(1.1); opacity: 1; }
         }
         #mode-wrap {
-            margin: 20px auto 10px;
+            margin: 15px auto 18px;
+        }
+        #currency-list {
+            margin-bottom: 12px;
         }
         #mode-select {
-            padding: 10px 16px;
-            font-size: 1rem;
-            color: #f1c40f;
-            background: #1a1a1a;
-            border: 2px solid #f1c40f;
-            border-radius: 10px;
-            box-shadow: 0 0 10px #f1c40f;
-            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            min-width: 230px;
             max-width: 90%;
-            text-align: center;
+            padding: 14px 46px 14px 24px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            letter-spacing: 0.5px;
             font-family: inherit;
+            color: #f1c40f;
+            text-align: center;
+            text-align-last: center;
+            text-shadow: 0 0 8px #f39c12;
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M1 1l7 7 7-7' fill='none' stroke='%23f1c40f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 18px center,
+                linear-gradient(#0d0d0d, #0d0d0d) padding-box,
+                linear-gradient(135deg, #f1c40f, #e67e22 45%, #3498db) border-box;
+            border: 2px solid transparent;
+            border-radius: 50px;
+            box-shadow: 0 0 14px rgba(241, 196, 15, 0.45), 0 0 28px rgba(52, 152, 219, 0.25);
+            outline: none;
+            cursor: pointer;
+            transition: box-shadow 0.3s ease-in-out;
+        }
+        #mode-select:hover, #mode-select:focus {
+            box-shadow: 0 0 20px #f1c40f, 0 0 34px rgba(52, 152, 219, 0.45);
+        }
+        #mode-select option {
+            background: #1a1a1a;
+            color: #f1c40f;
         }
 
         @keyframes spin {
@@ -273,13 +295,13 @@
         <span class="blue">FUTURE SIGNAL GENERATOR</span>
     </h1>
     <p>Select exactly 4 pairs to generate signals for the next hour.</p>
-    <div id="currency-list"></div>
     <div id="mode-wrap">
         <select id="mode-select" aria-label="Signal mode">
             <option value="shark" selected>SHARK (الأساسية)</option>
             <option value="dragon">Dragon BETA</option>
         </select>
     </div>
+    <div id="currency-list"></div>
     <button onclick="generateTrades()">Generate Signals</button>
     <div id="loading-spinner">
         <div class="ring"><i></i><i></i><i></i></div>
